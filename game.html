@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>兩軍交戰｜七年級一元一次方程式戰術對戰</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 頂部導覽列 -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="emblem-pair" aria-hidden="true">
+        <span class="star-badge red">★</span>
+        <span class="star-badge green">★</span>
+      </div>
+      <div>
+        <h1>兩軍交戰</h1>
+        <p class="subtitle">一元一次方程式 × 海戰棋策略互動對戰</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a id="btnHomeLink" href="index.html" class="btn-outline" style="text-decoration:none;display:inline-flex;align-items:center;" title="回到首頁">🏰 首頁</a>
+      <button id="btnSound" class="btn-outline" type="button" title="切換音效">🔊 音效開</button>
+      <button id="btnRules" class="btn-outline" type="button">📖 作戰手冊</button>
+      <button id="btnBackLobby" class="btn-outline hidden" type="button">🏠 返回大廳</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- ==================== 1. 大廳設定畫面 ==================== -->
+    <section id="viewLobby" class="view">
+      <div class="lobby-hero">
+        <div class="hero-copy">
+          <span class="pill-tag">原著改編｜彰化縣二林國中 蔡慶鴻老師設計</span>
+          <h2>排兵佈陣、解方程式轟炸敵軍！</h2>
+          <p>
+            秘密部署 <strong>13 支部隊</strong>（含骰子王牌 <code>D</code> 部隊）於 5×5 戰場，輪流挑選座標解開一元一次方程式發動空襲。答錯只會落下「💣 啞彈」不洩漏軍情，答對才能精準打擊！
+          </p>
+        </div>
+      </div>
+
+      <div class="lobby-grid">
+        <!-- 左欄：對戰模式選擇 -->
+        <div class="card">
+          <h3>1. 選擇作戰模式</h3>
+          <div class="mode-cards">
+            <label class="mode-option selected" id="optModeAI">
+              <input type="radio" name="gameMode" value="ai" checked />
+              <div class="mode-head">
+                <span class="mode-icon">🤖</span>
+                <div>
+                  <strong>單人 VS AI 指揮官（陪練模式）</strong>
+                  <span class="badge-rec">優先推薦</span>
+                </div>
+              </div>
+              <p>隨時隨地單人練功實戰，AI 會自行擲骰佈陣並輪流解題向你發動空襲。</p>
+            </label>
+
+            <label class="mode-option disabled-option" id="optModeRoom" aria-disabled="true" title="即將開放，敬請期待">
+              <input type="radio" name="gameMode" value="room" disabled />
+              <div class="mode-head">
+                <span class="mode-icon">🌐</span>
+                <div>
+                  <strong>兩人連線開房對戰</strong>
+                  <span class="badge-soon">尚未開放</span>
+                </div>
+              </div>
+              <p>各持一台平板輸入房號即時開戰（待同學熟悉操作後開放連線對戰）。</p>
+            </label>
+          </div>
+
+          <!-- AI 專屬設定 -->
+          <div id="aiConfigBox" class="sub-box">
+            <div class="form-row">
+              <label>我方扮演陣營</label>
+              <div class="seg-group" id="humanSideGroup">
+                <button type="button" class="seg-btn active red-tone" data-side="red">★ 紅軍（先攻）</button>
+                <button type="button" class="seg-btn green-tone" data-side="green">★ 綠軍（後攻）</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label>AI 指揮官實力</label>
+              <div class="seg-group" id="aiLevelGroup">
+                <button type="button" class="seg-btn" data-ai="rookie">🌱 新兵（約55%命中）</button>
+                <button type="button" class="seg-btn active" data-ai="veteran">⚔️ 老練（約75%命中）</button>
+                <button type="button" class="seg-btn" data-ai="ace">👑 王牌（約90%命中）</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 隊伍名稱 -->
+          <div class="sub-box two-cols">
+            <div class="form-col">
+              <label for="inputRedName">🔴 紅軍代號</label>
+              <input id="inputRedName" type="text" maxlength="12" value="紅軍指揮官" />
+            </div>
+            <div class="form-col">
+              <label for="inputGreenName">🟢 綠軍代號</label>
+              <input id="inputGreenName" type="text" maxlength="12" value="AI 綠軍指揮官" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 右欄：分層題庫與賽制 -->
+        <div class="card">
+          <h3>2. 分層題庫與課堂賽制</h3>
+          <p class="card-note">顧及全班不同程度需求，紅／綠軍可<strong>各自選擇適合的出題等級</strong>（異質配對也能公平對戰）。</p>
+
+          <div class="tier-selectors">
+            <div class="form-col">
+              <label for="selectRedTier">🔴 紅軍進攻題庫（解綠軍地圖）</label>
+              <select id="selectRedTier">
+                <option value="mixed" selected>⚖️ 全班漸進混合版（⭐整數～⭐⭐⭐分數）</option>
+                <option value="basic">🌱 基礎護航版（全整數解・建立自信）</option>
+                <option value="classic">🔥 原版 PDF 經典版（蔡老師原題 25 題）</option>
+              </select>
+            </div>
+            <div class="form-col">
+              <label for="selectGreenTier">🟢 綠軍進攻題庫（解紅軍地圖）</label>
+              <select id="selectGreenTier">
+                <option value="mixed" selected>⚖️ 全班漸進混合版（⭐整數～⭐⭐⭐分數）</option>
+                <option value="basic">🌱 基礎護航版（全整數解・建立自信）</option>
+                <option value="classic">🔥 原版 PDF 經典版（蔡老師原題 25 題）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <div class="form-row">
+              <label for="selectTimer">⏱️ 課堂賽制時間</label>
+              <select id="selectTimer">
+                <option value="0" selected>無時間限制（全數殲滅敵軍獲勝）</option>
+                <option value="300">5 分鐘閃擊戰（時間到比剩餘兵力）</option>
+                <option value="600">10 分鐘課堂標準戰（時間到比剩餘兵力）</option>
+                <option value="900">15 分鐘延長戰（時間到比剩餘兵力）</option>
+              </select>
+            </div>
+
+            <label class="check-line">
+              <input type="checkbox" id="chkRandomize" checked />
+              <span>🔀 題目位置洗牌／動態變題（防止背座標答案二刷）</span>
+            </label>
+            <label class="check-line">
+              <input type="checkbox" id="chkHints" checked />
+              <span>💡 開放「兩段式移項提示」鷹架（推薦：協助卡關同學）</span>
+            </label>
+          </div>
+
+          <button id="btnStartDeploy" class="btn-primary btn-lg" type="button">
+            ⚔️ 進入戰場秘密部署
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 部隊部署畫面 ==================== -->
+    <section id="viewDeploy" class="view hidden">
+      <div class="deploy-header" id="deployBanner">
+        <div>
+          <span class="phase-pill" id="deploySideBadge">🔴 紅軍秘密部署階段</span>
+          <h2 id="deployTitle">部署你的 13 支部隊</h2>
+          <p>先擲骰決定王牌 <strong>D 部隊</strong>兵力，再將 13 支部隊放入 5×5 地圖。鎖定後不可更改！</p>
+        </div>
+        <div class="dice-box">
+          <div class="dice-face" id="diceVisual">🎲</div>
+          <div>
+            <div class="dice-label">王牌 D 部隊兵力</div>
+            <div class="dice-value" id="diceValueText">尚未擲骰</div>
+          </div>
+          <button id="btnRollDice" class="btn-accent" type="button">🎲 擲骰決定 D</button>
+        </div>
+      </div>
+
+      <div class="deploy-layout">
+        <!-- 左：待部署兵力盤與快捷按鈕 -->
+        <div class="card deploy-tray-card">
+          <div class="tray-head">
+            <h3>待配置部隊（共 13 支）</h3>
+            <span id="deployProgress" class="progress-badge">已放置 0 / 13</span>
+          </div>
+          <p class="tray-tip">點選下方部隊徽章後，再點擊右側地圖格放入；點擊地圖上已放部隊可收回。</p>
+
+          <div id="troopTray" class="troop-tray"></div>
+
+          <div class="deploy-actions">
+            <button id="btnAutoDeploy" class="btn-outline" type="button">🎲 一鍵隨機佈陣</button>
+            <button id="btnClearDeploy" class="btn-outline" type="button">🗑️ 清空重排</button>
+          </div>
+
+          <div class="deploy-summary">
+            <span>預計總兵力：<strong id="deployTotalPower">--</strong> 萬</span>
+          </div>
+
+          <button id="btnConfirmDeploy" class="btn-primary btn-lg" type="button" disabled>
+            🔒 鎖定陣地，準備開戰
+          </button>
+        </div>
+
+        <!-- 右：5×5 部署地圖 -->
+        <div class="card deploy-board-card">
+          <div class="board-title-row">
+            <h3 id="deployBoardTitle">🔴 紅軍部隊部署圖（僅自己可見）</h3>
+            <span class="coord-hint">座標 A～E × 1～5</span>
+          </div>
+          <div id="deployGrid" class="battle-grid deploy-mode"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 雙軍交戰主沙盤 ==================== -->
+    <section id="viewBattle" class="view hidden">
+      <!-- 頂部戰情儀表板 -->
+      <div class="hud-bar">
+        <div class="army-hud red-hud" id="hudRed">
+          <div class="army-hud-top">
+            <span class="army-title">★ <span id="hudRedName">紅軍</span></span>
+            <span class="army-power">剩餘 <strong id="hudRedPower">0</strong> 萬</span>
+          </div>
+          <div class="troop-circles" id="hudRedCircles"></div>
+        </div>
+
+        <div class="center-hud">
+          <div class="turn-badge" id="turnBadge">🔴 紅軍空襲回合</div>
+          <div class="timer-display" id="timerDisplay">無時限・第 1 回合</div>
+          <div class="turn-sub" id="turnSubText">請點擊左側「攻擊計畫圖」選擇座標開火</div>
+        </div>
+
+        <div class="army-hud green-hud" id="hudGreen">
+          <div class="army-hud-top">
+            <span class="army-title">★ <span id="hudGreenName">綠軍</span></span>
+            <span class="army-power">剩餘 <strong id="hudGreenPower">0</strong> 萬</span>
+          </div>
+          <div class="troop-circles" id="hudGreenCircles"></div>
+        </div>
+      </div>
+
+      <!-- 雙戰場沙盤 -->
+      <div class="battle-boards">
+        <div class="card board-panel attack-panel">
+          <div class="panel-head">
+            <div>
+              <h3 id="attackBoardTitle">🎯 敵軍陣地・攻擊計畫圖</h3>
+              <p class="panel-sub" id="attackBoardSub">選擇一道方程式並算出正解即可轟炸該座標（💣 啞彈格可重複挑戰）</p>
+            </div>
+            <div class="legend-pills">
+              <span class="leg leg-hit">💥 命中</span>
+              <span class="leg leg-miss">✕ 空地</span>
+              <span class="leg leg-dud">💣 啞彈</span>
+            </div>
+          </div>
+          <div id="attackGrid" class="battle-grid attack-mode"></div>
+        </div>
+
+        <div class="card board-panel defense-panel">
+          <div class="panel-head">
+            <div>
+              <h3 id="defenseBoardTitle">🛡️ 我方陣地・部隊部署圖</h3>
+              <p class="panel-sub">即時顯示我方 13 支部隊位置與敵軍空襲狀況</p>
+            </div>
+          </div>
+          <div id="defenseGrid" class="battle-grid defense-mode"></div>
+        </div>
+      </div>
+
+      <!-- 戰情快報日誌 -->
+      <div class="card log-card">
+        <div class="log-head">
+          <h3>📜 戰情快報</h3>
+          <span id="statsSummaryText" class="stats-inline">命中率統計載入中…</span>
+        </div>
+        <ul id="battleLogList" class="battle-log"></ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 換手防偷看遮罩（熱座模式） ==================== -->
+  <div id="privacyOverlay" class="fullscreen-overlay hidden">
+    <div class="privacy-card">
+      <div class="privacy-icon">🛡️</div>
+      <span class="phase-pill" id="privacyBadge">機密交接</span>
+      <h2 id="privacyTitle">請交由綠軍指揮官操作</h2>
+      <p id="privacyDesc">為避免看見對方部隊部署位置，畫面已暫時鎖定。確認對方沒有看螢幕後再點擊接手！</p>
+      <button id="btnPrivacyReady" class="btn-primary btn-lg" type="button">✅ 確認接手戰場</button>
+    </div>
+  </div>
+
+  <!-- ==================== 部隊遭擊毀爆炸動畫遮罩 ==================== -->
+  <div id="explosionOverlay" class="explosion-overlay hidden">
+    <div class="explosion-stage" id="explosionStage">
+      <div class="exp-flash"></div>
+      <div class="exp-ring exp-ring-1"></div>
+      <div class="exp-ring exp-ring-2"></div>
+      <div class="exp-sparks" id="expSparks"></div>
+
+      <div class="exp-core">
+        <div class="exp-fireball">💥</div>
+        <div class="exp-troop-badge" id="expTroopBadge">3</div>
+      </div>
+
+      <div class="exp-pill" id="expSidePill">遭擊毀警報</div>
+      <h2 class="exp-title" id="expTitle">陣地遭擊毀！</h2>
+      <p class="exp-desc" id="expDesc">座標 B3｜損失 3 萬兵力</p>
+
+      <div class="exp-timer-track">
+        <div class="exp-timer-fill" id="expTimerFill"></div>
+      </div>
+      <button id="btnReturnMap" class="btn-outline exp-return-btn" type="button">🗺️ 立即回到陣地圖</button>
+    </div>
+  </div>
+
+  <!-- ==================== 空襲解題與草稿板彈窗 ==================== -->
+  <div id="attackModal" class="modal-backdrop hidden">
+    <div class="modal-card attack-modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="coord-badge" id="modalCoord">目標座標：B3</span>
+          <span class="star-badge-inline" id="modalStars">⭐⭐ 進階</span>
+        </div>
+        <button id="btnCloseAttackModal" class="btn-close" type="button" title="取消選格">✕</button>
+      </div>
+
+      <div class="attack-modal-body">
+        <!-- 左：題目與數學作答盤 -->
+        <div class="solve-pane">
+          <div class="equation-stage">
+            <div class="eq-label">請解出方程式中的 x：</div>
+            <div class="eq-display" id="modalEquation">5x - 6 = 12</div>
+          </div>
+
+          <!-- 提醒訊息（未約分 / 格式錯誤 / 提示內容） -->
+          <div id="modalFeedback" class="modal-feedback hidden"></div>
+          <div id="modalHintBox" class="hint-box hidden"></div>
+
+          <!-- 答案輸入區 -->
+          <div class="answer-zone">
+            <div class="input-mode-tabs">
+              <button type="button" class="tab-btn active" id="tabIntMode">整數輸入</button>
+              <button type="button" class="tab-btn" id="tabFracMode">分數輸入（分子／分母）</button>
+            </div>
+
+            <div class="answer-boxes" id="intInputWrap">
+              <span class="x-eq">x =</span>
+              <input id="inputIntAns" type="text" inputmode="text" autocomplete="off" placeholder="例如 -24" />
+            </div>
+
+            <div class="answer-boxes hidden" id="fracInputWrap">
+              <span class="x-eq">x =</span>
+              <button type="button" id="btnFracSign" class="sign-toggle" title="切換正負號">+</button>
+              <div class="frac-inputs">
+                <input id="inputFracNum" type="text" inputmode="numeric" autocomplete="off" placeholder="分子" />
+                <div class="frac-bar"></div>
+                <input id="inputFracDen" type="text" inputmode="numeric" autocomplete="off" placeholder="分母" />
+              </div>
+            </div>
+
+            <!-- 專用數學小鍵盤 -->
+            <div class="keypad" id="mathKeypad">
+              <button type="button" data-key="7">7</button>
+              <button type="button" data-key="8">8</button>
+              <button type="button" data-key="9">9</button>
+              <button type="button" data-key="back" class="key-fn">⌫ 退格</button>
+              <button type="button" data-key="4">4</button>
+              <button type="button" data-key="5">5</button>
+              <button type="button" data-key="6">6</button>
+              <button type="button" data-key="clear" class="key-fn">C 清空</button>
+              <button type="button" data-key="1">1</button>
+              <button type="button" data-key="2">2</button>
+              <button type="button" data-key="3">3</button>
+              <button type="button" data-key="sign" class="key-fn">± 負號</button>
+              <button type="button" data-key="0">0</button>
+              <button type="button" data-key="/" class="key-fn">／ 分數線</button>
+              <button type="button" data-key="switch" class="key-wide">⇅ 換格 / 分數</button>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btnNeedHint" class="btn-outline" type="button">💡 解題提示 (0/2)</button>
+            <button id="btnFireShot" class="btn-fire" type="button">🚀 發射空襲！</button>
+          </div>
+        </div>
+
+        <!-- 右：內建電子草稿計算紙 -->
+        <div class="scratch-pane">
+          <div class="scratch-head">
+            <span>✏️ 電子草稿計算紙</span>
+            <div class="scratch-tools">
+              <button type="button" class="pen-btn active" data-pen="black" title="黑筆">⚫</button>
+              <button type="button" class="pen-btn" data-pen="red" title="紅筆">🔴</button>
+              <button type="button" class="pen-btn" data-pen="erase" title="橡皮擦">🧽</button>
+              <button type="button" id="btnClearScratch" class="btn-xs">清空</button>
+            </div>
+          </div>
+          <canvas id="scratchCanvas" width="320" height="340"></canvas>
+          <p class="scratch-tip">可直接用滑鼠或手指寫移項過程（等號兩邊加減乘除）</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 終局結算與錯題復盤彈窗 ==================== -->
+  <div id="resultModal" class="modal-backdrop hidden">
+    <div class="modal-card result-modal-card">
+      <div class="result-banner" id="resultBanner">
+        <div class="trophy">🏆</div>
+        <h2 id="resultTitle">紅軍大獲全勝！</h2>
+        <p id="resultReason">成功殲滅敵方全部 13 支部隊！</p>
+      </div>
+
+      <div class="result-stats-grid" id="resultStatsGrid"></div>
+
+      <div class="result-tabs">
+        <button type="button" class="res-tab active" data-tab="review">📝 啞彈錯題復盤</button>
+        <button type="button" class="res-tab" data-tab="reveal">🗺️ 雙方戰場全圖揭曉</button>
+      </div>
+
+      <div id="tabReviewPane" class="res-pane"></div>
+      <div id="tabRevealPane" class="res-pane hidden"></div>
+
+      <div class="result-footer">
+        <button id="btnPlayAgainSame" class="btn-primary" type="button">🔄 原設定再戰一局</button>
+        <button id="btnResultLobby" class="btn-outline" type="button">🏠 返回大廳改設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 作戰手冊彈窗 ==================== -->
+  <div id="rulesModal" class="modal-backdrop hidden">
+    <div class="modal-card rules-modal-card">
+      <div class="modal-header">
+        <h2>📖 《兩軍交戰》作戰手冊</h2>
+        <button id="btnCloseRules" class="btn-close" type="button">✕</button>
+      </div>
+      <div class="rules-body">
+        <ol>
+          <li><strong>各自擲骰與秘密部署：</strong>開局紅綠雙方各自擲一顆骰子決定王牌 <code>D</code> 部隊（1～6 萬兵力），並將全部 <strong>13 個部隊</strong>（D、4、3×2、2×3、1×6）秘密放入 5×5 地圖，鎖定後不可更動。</li>
+          <li><strong>輪流空襲：</strong>選擇敵軍地圖上的一個座標並解出該格一元一次方程式。</li>
+          <li><strong>分數約分提醒：</strong>若數值等值但尚未約分至最簡分數（如填 <code>3/9</code> 而非 <code>1/3</code>），系統會跳出提醒讓你修正，不判為啞彈！</li>
+          <li><strong>啞彈 vs 精準命中：</strong>
+            <ul>
+              <li><strong>答錯（💣 啞彈）</strong>：砲彈不會爆炸，系統不揭露該格是否有部隊；之後輪到你時<strong>可再次點選該格重新挑戰</strong>。</li>
+              <li><strong>答對（💥／✕）</strong>：若該格有部隊即直接擊毀並將敵方兵力圓圈塗黑；若無部隊則標記「✕ 空地」。</li>
+            </ul>
+          </li>
+          <li><strong>勝負判定：</strong>最先殲滅敵方全部部隊者獲勝；若設定限時賽制，時間到時由剩餘總兵力較多的一方獲勝！</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
