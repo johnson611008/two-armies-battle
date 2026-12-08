@@ -1521,6 +1521,14 @@
 
   // ==================== 作答彈窗與專用鍵盤事件 ====================
   function initAttackModalListeners() {
+    // iPad Safari 可能忽略 inputmode="none"，觸控裝置以唯讀欄位搭配遊戲鍵盤。
+    const touchDevice = window.matchMedia("(any-pointer: coarse)").matches ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (touchDevice) {
+      [els.inputIntAns, els.inputFracNum, els.inputFracDen].forEach((input) => {
+        input.readOnly = true;
+      });
+    }
     els.tabIntMode.addEventListener('click', () => setModalInputMode('int'));
     els.tabFracMode.addEventListener('click', () => setModalInputMode('frac'));
 
